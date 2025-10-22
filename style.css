@@ -1,5 +1,5 @@
 :root {
-  --primary-color: cadetblue;
+  --primary-color: rgb(95, 158, 160);
   --secondary-color: black;
   --bg-color: white;
 }
@@ -20,6 +20,7 @@ body,
   height: 100%;
   background-color: var(--bg-color);
   scrollbar-width: none;
+  background-color: rgb(255, 255, 255, 0.5);
 }
 
 #main-title {

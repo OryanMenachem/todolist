@@ -1,200 +1,137 @@
-function initMain() {
-  document.title = "Todo List";
-  const root = document.querySelector("#root");
-  const title = mainTitle();
-  const container = mainContainer();
-  root!.append(title, container);
-}
-
-function mainTitle(): HTMLHeadingElement {
-  const mainTitle = document.createElement("h1");
-  mainTitle.id = "main-title";
-  mainTitle.textContent = "Todo List";
-  return mainTitle;
-}
-
-function mainContainer(): HTMLElement {
-  const mainContainer = document.createElement("main");
-  mainContainer.id = "main-container";
-  const todoTasksContainer = tasksContainer("todo");
-  const tasksDoneContainer = tasksContainer("done");
-  const inputTaskField = inputTask(todoTasksContainer, tasksDoneContainer);
-
-  const deleteAllTasksBtn = deleteAllTasksButton(
-    todoTasksContainer,
-    tasksDoneContainer
+function handleInputTask(): void {
+  const inputTask = document.querySelector<HTMLInputElement>("#input-task");
+  const todoTasksContainer = document.querySelector<HTMLDivElement>(
+    "#todo-tasks-container"
   );
-  const deleteDoneTasksBtn = deleteDoneTasksButton(tasksDoneContainer);
 
-  const deleteButtonsContainer = document.createElement("div");
-  deleteButtonsContainer.id = "delete-buttons-container";
-  deleteButtonsContainer.append(deleteAllTasksBtn, deleteDoneTasksBtn);
-
-  mainContainer.append(
-    inputTaskField,
-    todoTasksContainer,
-    tasksDoneContainer,
-    deleteButtonsContainer
-  );
-  return mainContainer;
-}
-
-function tasksContainer(containerType: string): HTMLElement {
-  const tasksContainer = document.createElement("section");
-  tasksContainer.id = `${containerType}-tasks-container`;
-  const title = document.createElement("h2");
-  title.textContent = containerType;
-  title.id = `${containerType}-title`;
-  tasksContainer.append(title);
-  return tasksContainer;
-}
-
-function inputTask(
-  todoTasksContainer: HTMLElement,
-  tasksDoneContainer: HTMLElement
-): HTMLInputElement {
-  const inputTask = document.createElement("input");
-  inputTask.id = "input-task";
-  inputTask.setAttribute("placeholder", "Type a task and press Enter to save");
-
-  inputTask.onkeydown = (e) => {
-    if (e.key == "Enter" && inputTask.value) {
+  inputTask!.onkeydown = (e) => {
+    if (e.key == "Enter" && inputTask!.value.trim()) {
       e.preventDefault();
-      const taskDescription = inputTask.value;
-      const singleTask = singleTaskContainer(
-        taskDescription,
-        todoTasksContainer,
-        tasksDoneContainer
-      );
-      todoTasksContainer.appendChild(singleTask);
+      const singleTask = generateSingleTaskContainer();
+      const taskDescription =
+        singleTask.querySelector<HTMLParagraphElement>(".task-description");
+      taskDescription!.textContent = inputTask!.value.trim();
+      todoTasksContainer!.append(singleTask!);
+      inputTask!.value = "";
     }
   };
-  return inputTask;
 }
 
-function singleTaskContainer(
-  taskDescription: string,
-  todoTasksContainer: HTMLElement,
-  tasksDoneContainer: HTMLElement
-): HTMLDivElement {
-  const singleTaskContainer = document.createElement("div");
-  singleTaskContainer.classList.add("single-task-container");
+function generateSingleTaskContainer(): HTMLDivElement {
+  const singleTask = document.createElement("div");
+  singleTask.classList.add("single-task-container");
+  
 
-  const singleTaskDescription = document.createElement("p");
-  singleTaskDescription.textContent = taskDescription;
-  singleTaskDescription.classList.add("task-description");
+  const taskDescription = document.createElement("p");
+  taskDescription.classList.add("task-description");
 
-  const doneTaskBtn = doneTaskButton(
-    todoTasksContainer,
-    tasksDoneContainer,
-    singleTaskContainer
-  );
-  const deleteTaskBtn = deleteTaskButton();
-  const editTaskBtn = editTaskButton(singleTaskDescription);
+  const doneTaskBtn = generateDoneTaskBtn();
+  const deleteTaskBtn = generateDeleteTaskBtn();
+  const editTaskBtn = generateEditTaskBtn();
   const btnContainer = document.createElement("div");
   btnContainer.classList.add("buttons-container");
   btnContainer.append(doneTaskBtn, deleteTaskBtn, editTaskBtn);
 
-  singleTaskContainer.append(singleTaskDescription, btnContainer);
-  return singleTaskContainer;
+  singleTask.append(taskDescription, btnContainer);
+  return singleTask;
 }
 
-function doneTaskButton(
-  todoTasksContainer: HTMLElement,
-  tasksDoneContainer: HTMLElement,
-  singleTaskContainer: HTMLDivElement
-): HTMLButtonElement {
-  let done = false;
+function generateDoneTaskBtn(): HTMLButtonElement {
   const doneTaskBtn = document.createElement("button");
   doneTaskBtn.classList.add("done-task-btn");
   doneTaskBtn.textContent = "done";
-  let editTaskBtn;
-  console.log(singleTaskContainer.querySelector("div")); //////
 
+  let done = false;
   doneTaskBtn.onclick = () => {
-    const doneTask = doneTaskBtn.parentElement?.parentElement;
-
-    if (doneTask) {
-      if (!done) {
-        singleTaskContainer
-          .querySelector(".buttons-container")
-          ?.querySelector(".edit-task-btn")
-          ?.remove();
-        tasksDoneContainer.appendChild(doneTask);
-        doneTaskBtn.textContent = "revert";
-        done = true;
-      } else {
-        doneTask.querySelector("div")?.append(editTaskBtn!);
-
-        todoTasksContainer.appendChild(doneTask);
-        doneTaskBtn.textContent = "done";
-        done = false;
-      }
+    const singleTask = doneTaskBtn.parentElement?.parentElement;
+    if (!done) {
+      singleTask?.querySelector(".edit-task-btn")?.remove();
+      document.querySelector("#done-tasks-container")?.append(singleTask!);
+      doneTaskBtn.textContent = "return";
+      done = true;
+    } else {
+      const editTaskBtn = generateEditTaskBtn();
+      singleTask?.querySelector(".buttons-container")!.append(editTaskBtn);
+      document.querySelector("#todo-tasks-container")?.append(singleTask!);
+      doneTaskBtn.textContent = "done";
+      done = false;
     }
   };
   return doneTaskBtn;
 }
 
-function deleteTaskButton(): HTMLButtonElement {
-  const deleteTask = document.createElement("button");
-  deleteTask.classList.add("delete-task-btn");
-  deleteTask.textContent = "🗑️";
-  deleteTask.onclick = () => {
-    deleteTask.parentElement?.parentElement?.remove();
+function generateDeleteTaskBtn(): HTMLButtonElement {
+  const deleteTaskBtn = document.createElement("button");
+  deleteTaskBtn.classList.add("delete-task-btn");
+  deleteTaskBtn.textContent = "🗑️";
+  deleteTaskBtn.onclick = () => {
+    const singleTask = deleteTaskBtn.parentElement?.parentElement;
+    singleTask!.remove();
   };
-  return deleteTask;
+  return deleteTaskBtn;
 }
 
-function editTaskButton(taskDescription: HTMLParagraphElement) {
-  const taskBeforeEditing = taskDescription.textContent;
+function generateEditTaskBtn(): HTMLButtonElement {
   const editTaskBtn = document.createElement("button");
   editTaskBtn.classList.add("edit-task-btn");
-  editTaskBtn.textContent = "edit";
+  editTaskBtn.textContent = "✏️";
 
   editTaskBtn.onclick = () => {
+    const singleTask = editTaskBtn.parentElement?.parentElement;
+    const taskDescription =
+      singleTask?.querySelector<HTMLParagraphElement>(".task-description");
+    const taskDescriptionBeforeEditing = taskDescription.textContent;
     taskDescription?.setAttribute("contenteditable", "true");
-    taskDescription?.focus();
-  };
+    taskDescription!.focus();
 
-  taskDescription!.onkeydown = (e) => {
-    if (e.key == "Enter") {
-      e.preventDefault();
-      taskDescription?.blur();
-      taskDescription?.setAttribute("contenteditable", "false");
-    } else if (e.key == "Escape") {
-      e.preventDefault();
-      // taskDescription?.textContent = taskBeforeEditing;
-      taskDescription?.blur();
-      taskDescription?.setAttribute("contenteditable", "false");
-    }
+    taskDescription.onkeydown = (e) => {
+      if (e.key == "Enter" || e.key == "Escape") {
+        if (e.key == "Escape") {
+          taskDescription!.textContent = taskDescriptionBeforeEditing;
+        }
+        e.preventDefault();
+        taskDescription.blur();
+        taskDescription.setAttribute("contenteditable", "false");
+      }
+    };
   };
-
   return editTaskBtn;
 }
 
-function deleteAllTasksButton(
-  todoTasksContainer: HTMLElement,
-  tasksDoneContainer: HTMLElement
-): HTMLButtonElement {
-  const deleteAllTasksBtn = document.createElement("button");
-  deleteAllTasksBtn.id = "delete-all-tasks-btn";
-  deleteAllTasksBtn.textContent = "🗑️ all";
-  deleteAllTasksBtn.onclick = () => {
-    todoTasksContainer.innerHTML = "";
-    tasksDoneContainer.innerHTML = "";
+function handleDeleteAllTasksBtn(): void {
+  const deleteAllTasksBtn = document.querySelector<HTMLButtonElement>(
+    "#delete-all-tasks-btn"
+  );
+  deleteAllTasksBtn!.onclick = () => {
+    document
+      .querySelector("#todo-tasks-container")!
+      .querySelectorAll(".single-task-container")!
+      .forEach((task) => task.remove());
+
+    document
+      .querySelector("#done-tasks-container")!
+      .querySelectorAll(".single-task-container")!
+      .forEach((task) => task.remove());
   };
-  return deleteAllTasksBtn;
 }
 
-function deleteDoneTasksButton(
-  tasksDoneContainer: HTMLElement
-): HTMLButtonElement {
-  const deleteDoneTasksBtn = document.createElement("button");
-  deleteDoneTasksBtn.id = "delete-done-tasks-btn";
-  deleteDoneTasksBtn.textContent = "🗑️ done";
-  deleteDoneTasksBtn.onclick = () => {
-    tasksDoneContainer.innerHTML = "";
+function handleDeleteDoneTasksBtn(): void {
+  const deleteAllTasksBtn = document.querySelector<HTMLButtonElement>(
+    "#delete-done-tasks-btn"
+  );
+  deleteAllTasksBtn!.onclick = () => {
+    document
+      .querySelector("#done-tasks-container")!
+      .querySelectorAll(".single-task-container")!
+      .forEach((task) => task.remove());
   };
-  return deleteDoneTasksBtn;
 }
-initMain();
+
+function activeHandleing(): void {
+  handleInputTask();
+  generateEditTaskBtn();
+  handleDeleteAllTasksBtn();
+  handleDeleteDoneTasksBtn();
+}
+
+activeHandleing();

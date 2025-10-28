@@ -1,5 +1,5 @@
 :root {
-  --primary-color: cadetblue;
+  --primary-color: rgb(95, 158, 160);
   --secondary-color: black;
   --bg-color: white;
 }
@@ -20,6 +20,7 @@ body,
   height: 100%;
   background-color: var(--bg-color);
   scrollbar-width: none;
+  background-color: rgb(255, 255, 255, 0.5);
 }
 
 #main-title {
@@ -50,21 +51,16 @@ body,
   letter-spacing: 1px;
 }
 
-#todo-tasks-container {
+#todo-tasks-container,
+#done-tasks-container {
   grid-row: 2/3;
   background-color: var(--bg-color);
   border-radius: 1em;
   overflow-y: auto;
 }
 
-#tasks-done-container {
-  display: grid;
-  grid-auto-rows: 1fr;
-  border: 1px solid black;
-  grid-row: 3/4;
-  background-color: var(--bg-color);
-  border-radius: 1em;
-  overflow-y: auto;
+#done-tasks-container {
+  grid-row: 3 /4;
 }
 
 #todo-title,
@@ -80,23 +76,62 @@ body,
 }
 
 .single-task-container {
-  min-height: 3em;
+  min-height: 2em;
   display: flex;
   gap: 1em;
   align-items: center;
   justify-content: space-between;
   margin: 1em;
-  padding-bottom: 0.3em;
+  padding-bottom: 0.1em;
   border-bottom: 0.2em solid var(--primary-color);
 }
 
 .done-task-btn,
-.delete-task-btn {
+.delete-task-btn,
+.edit-task-btn {
   cursor: pointer;
-  min-height: 2em;
+  border: 1px solid black;
+  min-height: 2.5em;
   min-width: 5em;
   border-radius: 1em;
-  margin: 1px;
+  margin: 2px;
   border: no;
   background-color: var(--primary-color);
+  transition: all 0.2s ease;
+}
+
+.done-task-btn:hover,
+.delete-task-btn:hover,
+.edit-task-btn:hover {
+  transform: translateY(-1px) scale(1.05);
+  background-color: var(--bg-color);
+  border: 1px solid var(--primary-color);
+  color: var(--primary-color);
+}
+
+#delete-buttons-container {
+  display: flex;
+  justify-content: center;
+  background-color: var(--primary-color);
+}
+
+#delete-all-tasks-btn,
+#delete-done-tasks-btn {
+  padding: 1px;
+  cursor: pointer;
+  border: 1px solid var(--secondary-color);
+  min-height: 2.5em;
+  width: 5em;
+  border-radius: 1em;
+  margin: 2px;
+  background-color: var(--bg-color);
+  transition: all 0.2s ease;
+}
+
+#delete-all-tasks-btn:hover,
+#delete-done-tasks-btn:hover {
+  transform: translateY(-1px) scale(1.05);
+  background-color: var(--primary-color);
+  border: 1px solid var(--bg-color);
+  color: var(--bg-color);
 }
